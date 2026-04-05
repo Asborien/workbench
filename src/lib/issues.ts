@@ -61,7 +61,7 @@ export async function getParkedIssues(): Promise<IssueContext[]> {
 export async function activateIssue(
   issue: number,
   branch: string,
-  reason?: string
+  reason?: string,
 ): Promise<IssueContext[]> {
   const issues = await loadIssues();
   const now = new Date().toISOString();
@@ -75,9 +75,7 @@ export async function activateIssue(
   });
 
   // Check if this issue was previously parked
-  const existing = updated.findIndex(
-    (i) => i.issue === issue && i.status === "parked"
-  );
+  const existing = updated.findIndex((i) => i.issue === issue && i.status === "parked");
 
   if (existing >= 0) {
     updated[existing] = {
@@ -102,10 +100,7 @@ export async function activateIssue(
   return updated;
 }
 
-export async function parkIssue(
-  issue: number,
-  reason?: string
-): Promise<IssueContext[]> {
+export async function parkIssue(issue: number, reason?: string): Promise<IssueContext[]> {
   const issues = await loadIssues();
   const now = new Date().toISOString();
 
@@ -131,7 +126,7 @@ export async function updateIssueGates(
   issue: number,
   gates: IssueContext["gates"],
   dirtyCount?: number,
-  commitsAhead?: number
+  commitsAhead?: number,
 ): Promise<void> {
   const issues = await loadIssues();
   const updated = issues.map((i) => {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { appendEvent, isValidEvent } from "@/lib/events";
+import { requireAuth } from "@/lib/api-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -9,13 +10,13 @@ export const dynamic = "force-dynamic";
  * Body: { event: string, issue?: number, branch?: string, session?: string, meta?: object }
  */
 export async function POST(request: NextRequest) {
+  const unauthorized = await requireAuth();
+  if (unauthorized) return unauthorized;
+
   const body = await request.json();
 
   if (!body.event || !isValidEvent(body.event)) {
-    return NextResponse.json(
-      { error: `Invalid event type: ${body.event}` },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: `Invalid event type: ${body.event}` }, { status: 400 });
   }
 
   await appendEvent({

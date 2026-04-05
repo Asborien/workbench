@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@/components/ui/skeleton";
 
 const statCards = [
   { labelWidth: "w-16", valueWidth: "w-20", trendWidth: "w-14" },
   { labelWidth: "w-20", valueWidth: "w-24", trendWidth: "w-16" },
   { labelWidth: "w-14", valueWidth: "w-18", trendWidth: "w-12" },
   { labelWidth: "w-18", valueWidth: "w-22", trendWidth: "w-16" },
-]
+];
 
 export default function SkeletonDashboardStats() {
   return (
@@ -41,5 +41,5 @@ export default function SkeletonDashboardStats() {
         </div>
       </div>
     </section>
-  )
+  );
 }

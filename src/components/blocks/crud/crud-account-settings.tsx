@@ -1,17 +1,17 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Textarea } from "@/components/ui/textarea"
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function CrudAccountSettings() {
   return (
@@ -101,7 +101,7 @@ export default function CrudAccountSettings() {
                     title: "Push Notifications",
                     description: "Receive push notifications on this device",
                   },
-                ].map(item => (
+                ].map((item) => (
                   <div
                     className="flex items-center justify-between rounded-md px-1 py-3"
                     key={item.title}
@@ -155,5 +155,5 @@ export default function CrudAccountSettings() {
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -41,29 +41,21 @@ export function StatusBar({
         {services.map((svc) => (
           <span key={svc.name} className="flex items-center gap-1">
             <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                svc.healthy ? "bg-green-400" : "bg-red-400"
-              }`}
+              className={`w-1.5 h-1.5 rounded-full ${svc.healthy ? "bg-green-400" : "bg-red-400"}`}
             />
             <span>{svc.name}</span>
           </span>
         ))}
       </div>
 
-      {services.length > 0 && (
-        <Separator orientation="vertical" className="h-3" />
-      )}
+      {services.length > 0 && <Separator orientation="vertical" className="h-3" />}
 
       {/* Git state */}
       {branch && (
         <>
           <span className="font-mono truncate max-w-48">{branch}</span>
-          {dirtyCount > 0 && (
-            <span className="text-yellow-400">{dirtyCount}Δ</span>
-          )}
-          {commitsAhead > 0 && (
-            <span className="text-blue-400">{commitsAhead}↑</span>
-          )}
+          {dirtyCount > 0 && <span className="text-yellow-400">{dirtyCount}Δ</span>}
+          {commitsAhead > 0 && <span className="text-blue-400">{commitsAhead}↑</span>}
         </>
       )}
 

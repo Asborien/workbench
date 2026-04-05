@@ -6,7 +6,7 @@ export interface ServiceStatus {
 }
 
 export async function collectServices(
-  services: Array<{ name: string; url: string; healthPath: string }>
+  services: Array<{ name: string; url: string; healthPath: string }>,
 ): Promise<ServiceStatus[]> {
   return Promise.all(
     services.map(async (svc) => {
@@ -29,6 +29,6 @@ export async function collectServices(
           responseMs: null,
         };
       }
-    })
+    }),
   );
 }

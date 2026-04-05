@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   ArrowDownIcon,
@@ -7,19 +7,19 @@ import {
   EyeOffIcon,
   LayoutDashboardIcon,
   SettingsIcon,
-} from "lucide-react"
-import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
+} from "lucide-react";
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 
 interface Widget {
-  id: string
-  name: string
-  description: string
-  size: "1x1" | "2x1" | "Full Width"
-  enabled: boolean
-  category: string
+  id: string;
+  name: string;
+  description: string;
+  size: "1x1" | "2x1" | "Full Width";
+  enabled: boolean;
+  category: string;
 }
 
 const initialWidgets: Widget[] = [
@@ -87,31 +87,31 @@ const initialWidgets: Widget[] = [
     enabled: false,
     category: "Support",
   },
-]
+];
 
 const sizeColors = {
   "1x1": "bg-blue-500/10 text-blue-700",
   "2x1": "bg-purple-500/10 text-purple-700",
   "Full Width": "bg-emerald-500/10 text-emerald-700",
-}
+};
 
 export default function CrudDashboardWidgets() {
-  const [widgets, setWidgets] = useState<Widget[]>(initialWidgets)
+  const [widgets, setWidgets] = useState<Widget[]>(initialWidgets);
 
   const toggleWidget = (id: string) => {
-    setWidgets(prev => prev.map(w => (w.id === id ? { ...w, enabled: !w.enabled } : w)))
-  }
+    setWidgets((prev) => prev.map((w) => (w.id === id ? { ...w, enabled: !w.enabled } : w)));
+  };
 
   const moveWidget = (index: number, direction: "up" | "down") => {
-    const newIndex = direction === "up" ? index - 1 : index + 1
-    if (newIndex < 0 || newIndex >= widgets.length) return
+    const newIndex = direction === "up" ? index - 1 : index + 1;
+    if (newIndex < 0 || newIndex >= widgets.length) return;
 
-    const newWidgets = [...widgets]
-    ;[newWidgets[index], newWidgets[newIndex]] = [newWidgets[newIndex], newWidgets[index]]
-    setWidgets(newWidgets)
-  }
+    const newWidgets = [...widgets];
+    [newWidgets[index], newWidgets[newIndex]] = [newWidgets[newIndex], newWidgets[index]];
+    setWidgets(newWidgets);
+  };
 
-  const enabledCount = widgets.filter(w => w.enabled).length
+  const enabledCount = widgets.filter((w) => w.enabled).length;
 
   return (
     <section className="mx-auto w-full max-w-4xl p-4">
@@ -212,5 +212,5 @@ export default function CrudDashboardWidgets() {
         </div>
       </div>
     </section>
-  )
+  );
 }

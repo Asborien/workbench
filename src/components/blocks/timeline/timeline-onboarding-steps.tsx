@@ -1,17 +1,17 @@
-"use client"
+"use client";
 
-import { CheckIcon, RocketIcon } from "lucide-react"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
+import { CheckIcon, RocketIcon } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
-type StepStatus = "completed" | "current" | "upcoming"
+type StepStatus = "completed" | "current" | "upcoming";
 
 interface OnboardingStep {
-  id: string
-  number: number
-  label: string
-  description: string
-  status: StepStatus
+  id: string;
+  number: number;
+  label: string;
+  description: string;
+  status: StepStatus;
 }
 
 const initialSteps: OnboardingStep[] = [
@@ -50,23 +50,23 @@ const initialSteps: OnboardingStep[] = [
     description: "Start a project to see everything in action",
     status: "upcoming",
   },
-]
+];
 
 export default function TimelineOnboardingSteps() {
-  const [steps, setSteps] = useState(initialSteps)
-  const currentIndex = steps.findIndex(s => s.status === "current")
-  const completedCount = steps.filter(s => s.status === "completed").length
-  const progress = Math.round((completedCount / steps.length) * 100)
+  const [steps, setSteps] = useState(initialSteps);
+  const currentIndex = steps.findIndex((s) => s.status === "current");
+  const completedCount = steps.filter((s) => s.status === "completed").length;
+  const progress = Math.round((completedCount / steps.length) * 100);
 
   const handleComplete = () => {
-    setSteps(prev =>
+    setSteps((prev) =>
       prev.map((step, i) => {
-        if (i === currentIndex) return { ...step, status: "completed" as StepStatus }
-        if (i === currentIndex + 1) return { ...step, status: "current" as StepStatus }
-        return step
+        if (i === currentIndex) return { ...step, status: "completed" as StepStatus };
+        if (i === currentIndex + 1) return { ...step, status: "current" as StepStatus };
+        return step;
       }),
-    )
-  }
+    );
+  };
 
   return (
     <section className="mx-auto w-full max-w-2xl p-4">
@@ -96,7 +96,7 @@ export default function TimelineOnboardingSteps() {
         {/* Steps */}
         <div className="px-4 py-5">
           {steps.map((step, index) => {
-            const isLast = index === steps.length - 1
+            const isLast = index === steps.length - 1;
 
             return (
               <div key={step.id} className="relative flex gap-4">
@@ -164,10 +164,10 @@ export default function TimelineOnboardingSteps() {
                   )}
                 </div>
               </div>
-            )
+            );
           })}
         </div>
       </div>
     </section>
-  )
+  );
 }

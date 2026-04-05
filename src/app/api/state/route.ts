@@ -3,12 +3,8 @@ import { loadSettings } from "@/lib/settings";
 import { collectGitState } from "@/lib/collectors/git";
 import { collectMarkers } from "@/lib/collectors/markers";
 import { collectServices } from "@/lib/collectors/services";
-import {
-  loadIssues,
-  activateIssue,
-  updateIssueGates,
-  type IssueContext,
-} from "@/lib/issues";
+import { collectGitHub } from "@/lib/collectors/github";
+import { loadIssues, activateIssue, updateIssueGates, type IssueContext } from "@/lib/issues";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +14,7 @@ export async function GET() {
   if (!settings.project.root) {
     return NextResponse.json(
       { error: "No project configured. Open Settings to get started." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -28,11 +24,21 @@ export async function GET() {
       collectMarkers(
         settings.project.root,
         settings.markers.markerDir,
-        settings.markers.definitions
-      )
+        settings.markers.definitions,
+      ),
     ),
     safeCollect(() => collectServices(settings.services)),
   ]);
+
+  // GitHub collector runs after git (needs branch + issue number)
+  const github = await safeCollect(() =>
+    collectGitHub(
+      settings.project.root,
+      settings.project.githubRepo,
+      git?.branch ?? "",
+      git?.issueNumber ?? null,
+    ),
+  );
 
   // Auto-sync issue context from branch
   let issues: IssueContext[] = await loadIssues();
@@ -42,14 +48,12 @@ export async function GET() {
       issues = await activateIssue(
         git.issueNumber,
         git.branch,
-        active ? `switched to #${git.issueNumber}` : undefined
+        active ? `switched to #${git.issueNumber}` : undefined,
       );
     }
 
     // Snapshot gate state onto the active issue
-    const markerMap = new Map(
-      (markers ?? []).map((m) => [m.name.toLowerCase(), m])
-    );
+    const markerMap = new Map((markers ?? []).map((m) => [m.name.toLowerCase(), m]));
     await updateIssueGates(
       git.issueNumber,
       {
@@ -57,14 +61,20 @@ export async function GET() {
           ? { exists: markerMap.get("context")!.exists, expired: markerMap.get("context")!.expired }
           : undefined,
         standards: markerMap.has("standards")
-          ? { exists: markerMap.get("standards")!.exists, expired: markerMap.get("standards")!.expired }
+          ? {
+              exists: markerMap.get("standards")!.exists,
+              expired: markerMap.get("standards")!.expired,
+            }
           : undefined,
         security: markerMap.has("security")
-          ? { exists: markerMap.get("security")!.exists, expired: markerMap.get("security")!.expired }
+          ? {
+              exists: markerMap.get("security")!.exists,
+              expired: markerMap.get("security")!.expired,
+            }
           : undefined,
       },
       git.dirtyCount,
-      git.commitsAhead
+      git.commitsAhead,
     );
     issues = await loadIssues();
   }
@@ -90,6 +100,7 @@ export async function GET() {
     markers,
     services,
     issues,
+    github,
   });
 }
 

@@ -26,17 +26,14 @@ export function collectGitState(projectRoot: string): GitState {
 
   const commitsAhead = parseInt(
     tryExec(() => exec("git rev-list --count @{upstream}..HEAD")) || "0",
-    10
+    10,
   );
   const commitsBehind = parseInt(
     tryExec(() => exec("git rev-list --count HEAD..@{upstream}")) || "0",
-    10
+    10,
   );
 
-  const logRaw =
-    tryExec(() =>
-      exec('git log --oneline --format="%h|%s|%cr" -10')
-    ) || "";
+  const logRaw = tryExec(() => exec('git log --oneline --format="%h|%s|%cr" -10')) || "";
   const recentCommits = logRaw
     .split("\n")
     .filter(Boolean)

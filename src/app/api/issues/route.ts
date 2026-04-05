@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  loadIssues,
-  activateIssue,
-  parkIssue,
-  removeIssue,
-} from "@/lib/issues";
+import { loadIssues, activateIssue, parkIssue, removeIssue } from "@/lib/issues";
+import { requireAuth } from "@/lib/api-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +10,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const unauthorized = await requireAuth();
+  if (unauthorized) return unauthorized;
+
   const body = await request.json();
   const { action } = body;
 

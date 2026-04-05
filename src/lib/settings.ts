@@ -48,10 +48,20 @@ export const settingsSchema = z.object({
           name: z.string(),
           file: z.string(),
           ttlMinutes: z.number(),
-        })
+        }),
       )
       .default([]),
   }),
+
+  // -- Testing ----------------------------------------------------------------
+  testing: z
+    .object({
+      /** Command to run tests in watch mode */
+      watchCommand: z.string().default("pnpm test:watch"),
+      /** Command to run tests once */
+      runCommand: z.string().default("pnpm test"),
+    })
+    .default({ watchCommand: "pnpm test:watch", runCommand: "pnpm test" }),
 
   // -- Hooks / Events ---------------------------------------------------------
   events: z.object({
@@ -78,6 +88,7 @@ export const defaultSettings: Settings = settingsSchema.parse({
   network: { wslIp: "localhost", dashboardPort: 3301 },
   services: [],
   markers: { markerDir: ".claude", definitions: [] },
+  testing: { watchCommand: "pnpm test:watch", runCommand: "pnpm test" },
   events: { logFile: "events.jsonl" },
   appearance: { theme: "system" },
 });

@@ -1,14 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import {
-  Coffee,
-  BellOff,
-  Timer,
-  Music,
-  Pause,
-  SkipForward,
-} from "lucide-react";
+import { Coffee, BellOff, Timer, Music, Pause, SkipForward } from "lucide-react";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -83,9 +76,7 @@ export function WellbeingBar() {
             tooltip={sessionActive ? "Pause timer" : "Start timer"}
           >
             <Timer className={sessionActive ? "text-green-400" : ""} />
-            <span className="font-mono text-xs">
-              {formatTime(sessionSeconds)}
-            </span>
+            <span className="font-mono text-xs">{formatTime(sessionSeconds)}</span>
             {sessionActive && (
               <Badge
                 variant="outline"
@@ -151,9 +142,7 @@ export function WellbeingBar() {
             tooltip="Apple Music"
           >
             <Music className={musicPlaying ? "text-pink-400" : ""} />
-            <span className="flex-1 truncate">
-              {musicPlaying ? "Now Playing" : "Music"}
-            </span>
+            <span className="flex-1 truncate">{musicPlaying ? "Now Playing" : "Music"}</span>
             {musicPlaying && (
               <div className="flex items-center gap-0.5 ml-auto">
                 <button

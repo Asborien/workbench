@@ -14,7 +14,7 @@ export interface MarkerStatus {
 export async function collectMarkers(
   projectRoot: string,
   markerDir: string,
-  definitions: Array<{ name: string; file: string; ttlMinutes: number }>
+  definitions: Array<{ name: string; file: string; ttlMinutes: number }>,
 ): Promise<MarkerStatus[]> {
   const results: MarkerStatus[] = [];
   const now = Date.now();

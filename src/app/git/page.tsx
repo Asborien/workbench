@@ -11,12 +11,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { DiffViewer } from "@/components/diff-viewer";
@@ -57,9 +52,7 @@ export default function GitPage() {
       {/* Header */}
       <div className="flex items-center gap-2">
         <GitBranch className="h-5 w-5" />
-        <h2 className="text-2xl font-semibold tracking-tight">
-          Git & Changes
-        </h2>
+        <h2 className="text-2xl font-semibold tracking-tight">Git & Changes</h2>
       </div>
 
       {!git ? (
@@ -99,9 +92,7 @@ export default function GitPage() {
               <CardContent className="p-0">
                 <ScrollArea className="max-h-[500px]">
                   {files.length === 0 ? (
-                    <p className="text-xs text-muted-foreground p-4">
-                      Working tree clean
-                    </p>
+                    <p className="text-xs text-muted-foreground p-4">Working tree clean</p>
                   ) : (
                     <div className="divide-y divide-border/50">
                       {files.map((f) => {
@@ -111,9 +102,7 @@ export default function GitPage() {
                         return (
                           <button
                             key={f.path}
-                            onClick={() =>
-                              setSelectedFile(isSelected ? null : f.path)
-                            }
+                            onClick={() => setSelectedFile(isSelected ? null : f.path)}
                             className={`flex items-center gap-2 w-full px-4 py-2 text-left text-xs hover:bg-accent/50 transition-colors ${
                               isSelected ? "bg-accent" : ""
                             }`}
@@ -158,10 +147,7 @@ export default function GitPage() {
             <CardContent>
               <div className="space-y-1">
                 {visibleCommits.map((c) => (
-                  <div
-                    key={c.hash}
-                    className="flex items-baseline gap-3 text-sm py-1"
-                  >
+                  <div key={c.hash} className="flex items-baseline gap-3 text-sm py-1">
                     <span className="font-mono text-xs text-muted-foreground shrink-0 w-16">
                       {c.hash.slice(0, 7)}
                     </span>
@@ -183,8 +169,7 @@ export default function GitPage() {
                     </>
                   ) : (
                     <>
-                      <ChevronRight className="h-3 w-3" /> Show all{" "}
-                      {commits.length} commits
+                      <ChevronRight className="h-3 w-3" /> Show all {commits.length} commits
                     </>
                   )}
                 </button>

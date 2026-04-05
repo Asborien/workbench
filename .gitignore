@@ -42,3 +42,4 @@ next-env.d.ts
 data/settings.json
 data/events.jsonl
 data/issues.json
+data/users/

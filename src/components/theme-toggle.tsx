@@ -2,10 +2,7 @@
 
 import { useSyncExternalStore, useCallback } from "react";
 import { Moon, Sun } from "lucide-react";
-import {
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar";
+import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
 function getSnapshot(): boolean {
   if (typeof window === "undefined") return true;

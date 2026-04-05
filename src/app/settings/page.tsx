@@ -1,14 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import {
-  Settings as SettingsIcon,
-  Download,
-  Upload,
-  Plus,
-  Trash2,
-  FolderOpen,
-} from "lucide-react";
+import { Settings as SettingsIcon, Download, Upload, Plus, Trash2, FolderOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -99,8 +92,7 @@ export default function SettingsPage() {
     return <p className="text-muted-foreground p-4">Loading settings...</p>;
   }
 
-  const update = (fn: (s: Settings) => Settings) =>
-    setSettings((prev) => (prev ? fn(prev) : prev));
+  const update = (fn: (s: Settings) => Settings) => setSettings((prev) => (prev ? fn(prev) : prev));
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6">
@@ -223,10 +215,7 @@ export default function SettingsPage() {
             <TabsContent value="services">
               <div className="space-y-4">
                 {settings.services.map((svc, i) => (
-                  <div
-                    key={i}
-                    className="flex items-start gap-3 rounded-md border p-3"
-                  >
+                  <div key={i} className="flex items-start gap-3 rounded-md border p-3">
                     <div className="flex-1 grid gap-3 sm:grid-cols-3">
                       <Field
                         label="Name"
@@ -234,9 +223,7 @@ export default function SettingsPage() {
                         onChange={(v) =>
                           update((s) => ({
                             ...s,
-                            services: s.services.map((x, j) =>
-                              j === i ? { ...x, name: v } : x
-                            ),
+                            services: s.services.map((x, j) => (j === i ? { ...x, name: v } : x)),
                           }))
                         }
                       />
@@ -246,9 +233,7 @@ export default function SettingsPage() {
                         onChange={(v) =>
                           update((s) => ({
                             ...s,
-                            services: s.services.map((x, j) =>
-                              j === i ? { ...x, url: v } : x
-                            ),
+                            services: s.services.map((x, j) => (j === i ? { ...x, url: v } : x)),
                           }))
                         }
                       />
@@ -259,7 +244,7 @@ export default function SettingsPage() {
                           update((s) => ({
                             ...s,
                             services: s.services.map((x, j) =>
-                              j === i ? { ...x, healthPath: v } : x
+                              j === i ? { ...x, healthPath: v } : x,
                             ),
                           }))
                         }
@@ -321,10 +306,7 @@ export default function SettingsPage() {
                 <Separator />
 
                 {settings.markers.definitions.map((def, i) => (
-                  <div
-                    key={i}
-                    className="flex items-start gap-3 rounded-md border p-3"
-                  >
+                  <div key={i} className="flex items-start gap-3 rounded-md border p-3">
                     <div className="flex-1 grid gap-3 sm:grid-cols-3">
                       <Field
                         label="Name"
@@ -335,7 +317,7 @@ export default function SettingsPage() {
                             markers: {
                               ...s.markers,
                               definitions: s.markers.definitions.map((x, j) =>
-                                j === i ? { ...x, name: v } : x
+                                j === i ? { ...x, name: v } : x,
                               ),
                             },
                           }))
@@ -350,7 +332,7 @@ export default function SettingsPage() {
                             markers: {
                               ...s.markers,
                               definitions: s.markers.definitions.map((x, j) =>
-                                j === i ? { ...x, file: v } : x
+                                j === i ? { ...x, file: v } : x,
                               ),
                             },
                           }))
@@ -365,9 +347,7 @@ export default function SettingsPage() {
                             markers: {
                               ...s.markers,
                               definitions: s.markers.definitions.map((x, j) =>
-                                j === i
-                                  ? { ...x, ttlMinutes: parseInt(v, 10) || 30 }
-                                  : x
+                                j === i ? { ...x, ttlMinutes: parseInt(v, 10) || 30 } : x,
                               ),
                             },
                           }))
@@ -383,9 +363,7 @@ export default function SettingsPage() {
                           ...s,
                           markers: {
                             ...s.markers,
-                            definitions: s.markers.definitions.filter(
-                              (_, j) => j !== i
-                            ),
+                            definitions: s.markers.definitions.filter((_, j) => j !== i),
                           },
                         }))
                       }
@@ -425,9 +403,7 @@ export default function SettingsPage() {
             <TabsContent value="appearance">
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Theme
-                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">Theme</span>
                   <Select
                     value={settings.appearance.theme}
                     onValueChange={(v) =>
@@ -453,9 +429,7 @@ export default function SettingsPage() {
 
                 <div className="flex items-center justify-between rounded-md px-1 py-3">
                   <div>
-                    <span className="text-sm font-medium">
-                      Compact Pipeline Strip
-                    </span>
+                    <span className="text-sm font-medium">Compact Pipeline Strip</span>
                     <p className="text-xs text-muted-foreground">
                       Show abbreviated stage labels in the header
                     </p>
@@ -465,9 +439,7 @@ export default function SettingsPage() {
 
                 <div className="flex items-center justify-between rounded-md px-1 py-3">
                   <div>
-                    <span className="text-sm font-medium">
-                      Auto-refresh Interval
-                    </span>
+                    <span className="text-sm font-medium">Auto-refresh Interval</span>
                     <p className="text-xs text-muted-foreground">
                       How often to poll for state changes (default: 5s)
                     </p>

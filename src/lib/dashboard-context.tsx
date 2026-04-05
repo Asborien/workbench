@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import type { PipelineStage } from "@/components/pipeline-strip";
+import { deriveWorkflowStages, type WorkflowStage } from "@/lib/workflow";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -57,6 +51,44 @@ export interface IssueContextState {
   commitsAhead?: number;
 }
 
+export interface GitHubPRState {
+  number: number;
+  title: string;
+  state: "OPEN" | "CLOSED" | "MERGED";
+  url: string;
+  draft: boolean;
+  mergeable: "MERGEABLE" | "CONFLICTING" | "UNKNOWN";
+  reviewDecision: "APPROVED" | "CHANGES_REQUESTED" | "REVIEW_REQUIRED" | null;
+  checksStatus: "PENDING" | "PASSING" | "FAILING" | null;
+  reviews: Array<{ author: string; state: string }>;
+  additions: number;
+  deletions: number;
+}
+
+export interface GitHubIssueState {
+  number: number;
+  title: string;
+  state: string;
+  labels: string[];
+  milestone: string | null;
+  body: string;
+}
+
+export interface GitHubMilestoneState {
+  title: string;
+  state: string;
+  openIssues: number;
+  closedIssues: number;
+  totalIssues: number;
+  progressPercent: number;
+}
+
+export interface GitHubState {
+  pr: GitHubPRState | null;
+  issue: GitHubIssueState | null;
+  milestone: GitHubMilestoneState | null;
+}
+
 export interface DashboardState {
   ts: string;
   settings: { name: string; githubRepo: string; milestone: string };
@@ -64,13 +96,17 @@ export interface DashboardState {
   markers: MarkerState[] | null;
   services: ServiceState[] | null;
   issues: IssueContextState[];
+  github: GitHubState | null;
 }
 
 export interface DashboardContextValue {
   state: DashboardState | null;
   error: string | null;
   loading: boolean;
+  /** Legacy 11-stage marker pipeline (advanced mode) */
   stages: PipelineStage[];
+  /** 6-stage workflow pipeline (default navigator mode) */
+  workflowStages: WorkflowStage[];
   nextAction: NextAction | null;
   refresh: () => void;
 }
@@ -90,17 +126,13 @@ function deriveStages(state: DashboardState): PipelineStage[] {
   const hasChanges = git && git.dirtyCount > 0;
   const hasCommits = git && git.commitsAhead > 0;
 
-  const markerMap = new Map(
-    (markers ?? []).map((m) => [m.name.toLowerCase(), m])
-  );
+  const markerMap = new Map((markers ?? []).map((m) => [m.name.toLowerCase(), m]));
 
   const context = markerMap.get("context");
   const standards = markerMap.get("standards");
   const security = markerMap.get("security");
 
-  function markerStatus(
-    m: MarkerState | undefined
-  ): PipelineStage["status"] {
+  function markerStatus(m: MarkerState | undefined): PipelineStage["status"] {
     if (!m || !m.exists) return "idle";
     if (m.expired) return "expired";
     return "passed";
@@ -144,7 +176,7 @@ function deriveStages(state: DashboardState): PipelineStage[] {
       label: "Prepare",
       status: reachedPrepare
         ? markerStatus(context) === "idle"
-          ? "passed"       // was done but marker removed
+          ? "passed" // was done but marker removed
           : markerStatus(context)
         : "idle",
       detail: markerDetail(context),
@@ -212,14 +244,13 @@ function deriveStages(state: DashboardState): PipelineStage[] {
 // ---------------------------------------------------------------------------
 
 function deriveNextAction(state: DashboardState): NextAction | null {
-  const { git, markers } = state;
-  const markerMap = new Map(
-    (markers ?? []).map((m) => [m.name.toLowerCase(), m])
-  );
+  const { git, markers, github } = state;
+  const markerMap = new Map((markers ?? []).map((m) => [m.name.toLowerCase(), m]));
 
   const context = markerMap.get("context");
   const standards = markerMap.get("standards");
   const security = markerMap.get("security");
+  const pr = github?.pr;
 
   // No issue branch
   if (!git || !git.issueNumber) {
@@ -227,6 +258,69 @@ function deriveNextAction(state: DashboardState): NextAction | null {
       label: "Pick an issue",
       detail: "Check out a branch named with the issue number (e.g. 42-feature)",
       urgency: "info",
+    };
+  }
+
+  // PR merged — done!
+  if (pr?.state === "MERGED") {
+    return {
+      label: "Issue complete",
+      detail: `PR #${pr.number} merged — switch to a new branch`,
+      urgency: "info",
+    };
+  }
+
+  // PR has merge conflicts
+  if (pr && pr.mergeable === "CONFLICTING") {
+    return {
+      label: "Resolve merge conflicts",
+      detail: `PR #${pr.number} has conflicts — rebase or merge main`,
+      urgency: "warn",
+    };
+  }
+
+  // PR approved + checks passing → merge
+  if (pr && pr.reviewDecision === "APPROVED" && pr.checksStatus === "PASSING") {
+    return {
+      label: "Merge PR",
+      detail: `PR #${pr.number} approved with passing checks`,
+      urgency: "action",
+    };
+  }
+
+  // PR has changes requested
+  if (pr && pr.reviewDecision === "CHANGES_REQUESTED") {
+    return {
+      label: "Address review feedback",
+      detail: `PR #${pr.number} has changes requested`,
+      urgency: "action",
+    };
+  }
+
+  // PR open, CI failing
+  if (pr && pr.checksStatus === "FAILING") {
+    return {
+      label: "Fix CI failures",
+      detail: `PR #${pr.number} checks are failing`,
+      urgency: "warn",
+    };
+  }
+
+  // PR open, awaiting review
+  if (pr && pr.state === "OPEN" && !pr.draft && pr.reviewDecision === "REVIEW_REQUIRED") {
+    return {
+      label: "Awaiting review",
+      detail: `PR #${pr.number} is open — waiting for reviewer`,
+      urgency: "info",
+    };
+  }
+
+  // PR is draft
+  if (pr && pr.draft) {
+    return {
+      label: "Mark PR ready for review",
+      detail: `PR #${pr.number} is still a draft`,
+      urgency: "action",
     };
   }
 
@@ -253,16 +347,15 @@ function deriveNextAction(state: DashboardState): NextAction | null {
     if (!standards?.exists || standards.expired) {
       return {
         label: "Run standards check",
-        detail: `${git.dirtyCount} changed files — run /standards-check before PR`,
+        detail: `${git.dirtyCount} changed files �� run /standards-check before PR`,
         urgency: "action",
       };
     }
 
-    // Standards expiring
     if (standards.remainingMinutes !== null && standards.remainingMinutes < 10) {
       return {
         label: "Standards expiring",
-        detail: `Standards check expires in ${standards.remainingMinutes}m — re-run if more changes`,
+        detail: `Standards check expires in ${standards.remainingMinutes}m �� re-run if more changes`,
         urgency: "warn",
       };
     }
@@ -275,18 +368,27 @@ function deriveNextAction(state: DashboardState): NextAction | null {
       };
     }
 
-    // All gates passed, unpushed commits
-    if (git.commitsAhead > 0) {
+    // All gates passed, unpushed commits, no PR yet
+    if (git.commitsAhead > 0 && !pr) {
       return {
         label: "Push and create PR",
         detail: `${git.commitsAhead} unpushed commits — all gates passed`,
         urgency: "action",
       };
     }
+
+    // All gates passed, unpushed commits, PR exists
+    if (git.commitsAhead > 0 && pr) {
+      return {
+        label: "Push latest changes",
+        detail: `${git.commitsAhead} unpushed commits — PR #${pr.number} will update`,
+        urgency: "action",
+      };
+    }
   }
 
-  // Implementing
-  if (git.dirtyCount === 0 && git.commitsAhead === 0) {
+  // No changes yet
+  if (git.dirtyCount === 0 && git.commitsAhead === 0 && !pr) {
     return {
       label: "Start implementing",
       detail: "Context ready — begin making changes",
@@ -306,6 +408,7 @@ const DashboardContext = createContext<DashboardContextValue>({
   error: null,
   loading: true,
   stages: [],
+  workflowStages: [],
   nextAction: null,
   refresh: () => {},
 });
@@ -349,11 +452,12 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   }, [fetchState]);
 
   const stages = state ? deriveStages(state) : [];
+  const workflowStages = state ? deriveWorkflowStages(state) : [];
   const nextAction = state ? deriveNextAction(state) : null;
 
   return (
     <DashboardContext.Provider
-      value={{ state, error, loading, stages, nextAction, refresh: fetchState }}
+      value={{ state, error, loading, stages, workflowStages, nextAction, refresh: fetchState }}
     >
       {children}
     </DashboardContext.Provider>

@@ -53,7 +53,7 @@ export function CommandMenu() {
       setOpen(false);
       router.push(href);
     },
-    [router]
+    [router],
   );
 
   return (
@@ -65,10 +65,7 @@ export function CommandMenu() {
 
           <CommandGroup heading="Pages">
             {pages.map((page) => (
-              <CommandItem
-                key={page.href}
-                onSelect={() => navigate(page.href)}
-              >
+              <CommandItem key={page.href} onSelect={() => navigate(page.href)}>
                 <page.icon className="mr-2 h-4 w-4" />
                 {page.label}
               </CommandItem>

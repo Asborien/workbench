@@ -1,17 +1,17 @@
-"use client"
+"use client";
 
-import { CheckCircle2Icon, CircleDotIcon, CircleIcon, ClockIcon, XCircleIcon } from "lucide-react"
-import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
+import { CheckCircle2Icon, CircleDotIcon, CircleIcon, ClockIcon, XCircleIcon } from "lucide-react";
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
 
-type StageStatus = "passed" | "failed" | "running" | "pending"
+type StageStatus = "passed" | "failed" | "running" | "pending";
 
 interface PipelineStage {
-  id: string
-  label: string
-  status: StageStatus
-  duration: string
-  logs: string[]
+  id: string;
+  label: string;
+  status: StageStatus;
+  duration: string;
+  logs: string[];
 }
 
 const stages: PipelineStage[] = [
@@ -43,7 +43,7 @@ const stages: PipelineStage[] = [
     duration: "--",
     logs: ["Waiting for staging to pass..."],
   },
-]
+];
 
 const statusConfig: Record<
   StageStatus,
@@ -73,10 +73,10 @@ const statusConfig: Record<
     lineColor: "bg-muted-foreground/20",
     label: "Pending",
   },
-}
+};
 
 export default function TimelineDeploymentPipeline() {
-  const [expanded, setExpanded] = useState<string | null>("stage")
+  const [expanded, setExpanded] = useState<string | null>("stage");
 
   return (
     <section className="mx-auto w-full max-w-2xl p-4">
@@ -98,10 +98,10 @@ export default function TimelineDeploymentPipeline() {
         {/* Pipeline stages */}
         <div className="px-4 py-5">
           {stages.map((stage, index) => {
-            const isLast = index === stages.length - 1
-            const config = statusConfig[stage.status]
-            const StatusIcon = config.icon
-            const isExpanded = expanded === stage.id
+            const isLast = index === stages.length - 1;
+            const config = statusConfig[stage.status];
+            const StatusIcon = config.icon;
+            const isExpanded = expanded === stage.id;
 
             return (
               <div key={stage.id} className="relative flex gap-4">
@@ -166,10 +166,10 @@ export default function TimelineDeploymentPipeline() {
                   )}
                 </div>
               </div>
-            )
+            );
           })}
         </div>
       </div>
     </section>
-  )
+  );
 }

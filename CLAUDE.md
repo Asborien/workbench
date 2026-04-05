@@ -14,18 +14,18 @@ A standalone Next.js app that runs at `localhost:3301` alongside any Claude Code
 
 ## Tech stack
 
-| Layer | Tech |
-|---|---|
-| Language | TypeScript (strict mode) |
-| Framework | Next.js 16 (App Router) |
-| UI | shadcn/ui + Base UI + Tailwind CSS |
-| Charts | Recharts |
-| Icons | Lucide |
-| Real-time | Server-Sent Events via Route Handlers |
-| Data | Local JSONL files (no database) |
-| Process mgmt | Node.js child_process |
-| Package manager | pnpm via corepack |
-| Node.js | 24 LTS |
+| Layer           | Tech                                  |
+| --------------- | ------------------------------------- |
+| Language        | TypeScript (strict mode)              |
+| Framework       | Next.js 16 (App Router)               |
+| UI              | shadcn/ui + Base UI + Tailwind CSS    |
+| Charts          | Recharts                              |
+| Icons           | Lucide                                |
+| Real-time       | Server-Sent Events via Route Handlers |
+| Data            | Local JSONL files (no database)       |
+| Process mgmt    | Node.js child_process                 |
+| Package manager | pnpm via corepack                     |
+| Node.js         | 24 LTS                                |
 
 ---
 
@@ -68,13 +68,13 @@ Browser (localhost:3301)
 
 Each collector in `src/lib/collectors/` gathers one slice of state:
 
-| Collector | Source | TTL | Returns |
-|-----------|--------|-----|---------|
-| `git.ts` | `.git/` via child_process | 5s | branch, dirty files, ahead/behind, recent commits |
-| `markers.ts` | `.claude/` file stats | 5s | marker existence, age, TTL remaining |
-| `services.ts` | HTTP health checks | 10s | up/down for each configured service |
-| `ci.ts` | `gh` CLI | 30s | latest runs, gate breakdown, failures |
-| `github.ts` | `gh` CLI | 60s | current issue, open PR, board status |
+| Collector     | Source                    | TTL | Returns                                           |
+| ------------- | ------------------------- | --- | ------------------------------------------------- |
+| `git.ts`      | `.git/` via child_process | 5s  | branch, dirty files, ahead/behind, recent commits |
+| `markers.ts`  | `.claude/` file stats     | 5s  | marker existence, age, TTL remaining              |
+| `services.ts` | HTTP health checks        | 10s | up/down for each configured service               |
+| `ci.ts`       | `gh` CLI                  | 30s | latest runs, gate breakdown, failures             |
+| `github.ts`   | `gh` CLI                  | 60s | current issue, open PR, board status              |
 
 ### Settings system
 
@@ -124,6 +124,7 @@ src/
 ## No project-specific information
 
 This is a public repo. Never commit:
+
 - Project URLs, API keys, or secrets
 - Organization names or team member details
 - Issue numbers or milestone names

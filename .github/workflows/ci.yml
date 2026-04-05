@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  detect-changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      code_changed: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            code:
+              - 'src/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'tsconfig*.json'
+              - 'next.config.*'
+              - 'vitest*.config.*'
+              - 'eslint.config.*'
+              - '.github/workflows/**'
+              - '.prettierrc*'
+              - '.husky/**'
+
+  quality-lite:
+    name: PR Gates (Docs Only)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.code_changed != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".node-version"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: "Gate 1: Lint"
+        run: pnpm lint
+
+      - name: "Gate 2: Format check"
+        run: pnpm format:check
+
+  quality:
+    name: PR Gates (Full)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.code_changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".node-version"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: "Gate 1: Lint"
+        run: pnpm lint
+
+      - name: "Gate 2: Format check"
+        run: pnpm format:check
+
+      - name: "Gate 3: Typecheck"
+        run: pnpm typecheck
+
+      - name: "Gate 4: Unit tests"
+        run: pnpm test
+
+      - name: "Gate 5: Security audit"
+        run: pnpm audit --audit-level=critical
+
+      - name: "Gate 6: Build"
+        run: pnpm build
+        env:
+          AUTH_SECRET: ci-placeholder-not-real
+
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [detect-changes, quality-lite, quality]
+    steps:
+      - name: Check results
+        run: |
+          echo "detect-changes: ${{ needs.detect-changes.result }}"
+          echo "quality-lite: ${{ needs.quality-lite.result }}"
+          echo "quality: ${{ needs.quality.result }}"
+
+          if [[ "${{ needs.detect-changes.result }}" != "success" ]]; then
+            echo "::error::Change detection failed"
+            exit 1
+          fi
+
+          if [[ "${{ needs.quality.result }}" == "failure" ]] || \
+             [[ "${{ needs.quality-lite.result }}" == "failure" ]]; then
+            echo "::error::Quality gates failed"
+            exit 1
+          fi
+
+          if [[ "${{ needs.quality.result }}" == "skipped" ]] && \
+             [[ "${{ needs.quality-lite.result }}" == "skipped" ]]; then
+            echo "::error::Both quality paths were skipped"
+            exit 1
+          fi
+
+          echo "CI Gate passed"

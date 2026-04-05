@@ -1,6 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter, usePathname } from "next/navigation";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -8,8 +10,57 @@ import { LivePipelineStrip } from "@/components/pipeline-strip";
 import { LiveStatusBar } from "@/components/status-bar";
 import { CommandMenu } from "@/components/command-menu";
 import { DashboardProvider } from "@/lib/dashboard-context";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function useAuthEnabled() {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch("/api/auth/status")
+      .then((r) => r.json())
+      .then((d: { authEnabled: boolean }) => setEnabled(d.authEnabled))
+      .catch(() => setEnabled(false));
+  }, []);
+  return enabled;
+}
+
+const LoadingSkeleton = () => (
+  <div className="flex h-full items-center justify-center">
+    <div className="flex flex-col items-center gap-4">
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-4 w-32" />
+    </div>
+  </div>
+);
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const authEnabled = useAuthEnabled();
+  const { status } = useSession();
+  const router = useRouter();
+  const pathname = usePathname();
+  const isAuthPage = pathname.startsWith("/auth");
+
+  // Redirect unauthenticated users when auth is enabled (skip auth pages)
+  useEffect(() => {
+    if (authEnabled && status === "unauthenticated" && !isAuthPage) {
+      router.replace("/auth/signin");
+    }
+  }, [authEnabled, status, router, isAuthPage]);
+
+  // Auth pages render directly — no shell, no gate
+  if (isAuthPage) {
+    return <>{children}</>;
+  }
+
+  // Still checking if auth is configured, or session is loading
+  if (authEnabled === null || (authEnabled && status === "loading")) {
+    return <LoadingSkeleton />;
+  }
+
+  // Waiting for redirect
+  if (authEnabled && status === "unauthenticated") {
+    return <LoadingSkeleton />;
+  }
+
   return (
     <DashboardProvider>
       <SidebarProvider>

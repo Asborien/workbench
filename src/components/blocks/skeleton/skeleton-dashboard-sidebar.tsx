@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@/components/ui/skeleton";
 
-const sidebarNavWidths = ["w-24", "w-20", "w-28", "w-16", "w-22", "w-20", "w-24"]
-const statLabelWidths = ["w-16", "w-20", "w-14"]
-const statValueWidths = ["w-20", "w-24", "w-18"]
-const rowTitleWidths = ["w-full", "w-11/12", "w-full", "w-10/12"]
-const rowSubWidths = ["w-3/4", "w-2/3", "w-4/5", "w-1/2"]
+const sidebarNavWidths = ["w-24", "w-20", "w-28", "w-16", "w-22", "w-20", "w-24"];
+const statLabelWidths = ["w-16", "w-20", "w-14"];
+const statValueWidths = ["w-20", "w-24", "w-18"];
+const rowTitleWidths = ["w-full", "w-11/12", "w-full", "w-10/12"];
+const rowSubWidths = ["w-3/4", "w-2/3", "w-4/5", "w-1/2"];
 
 export default function SkeletonDashboardSidebar() {
   return (
@@ -83,5 +83,5 @@ export default function SkeletonDashboardSidebar() {
         </div>
       </div>
     </section>
-  )
+  );
 }

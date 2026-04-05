@@ -30,14 +30,11 @@ export interface CiStep {
   number: number;
 }
 
-export function collectCiRuns(
-  projectRoot: string,
-  limit = 5
-): CiRun[] {
+export function collectCiRuns(projectRoot: string, limit = 5): CiRun[] {
   try {
     const raw = execSync(
       `gh run list --limit ${limit} --json databaseId,displayTitle,status,conclusion,event,headBranch,createdAt,updatedAt,workflowName`,
-      { cwd: projectRoot, encoding: "utf-8", timeout: 15000 }
+      { cwd: projectRoot, encoding: "utf-8", timeout: 15000 },
     );
     const runs = JSON.parse(raw) as Array<{
       databaseId: number;
@@ -68,15 +65,13 @@ export function collectCiRuns(
   }
 }
 
-export function collectCiRunJobs(
-  projectRoot: string,
-  runId: number
-): CiJob[] {
+export function collectCiRunJobs(projectRoot: string, runId: number): CiJob[] {
   try {
-    const raw = execSync(
-      `gh run view ${runId} --json jobs`,
-      { cwd: projectRoot, encoding: "utf-8", timeout: 15000 }
-    );
+    const raw = execSync(`gh run view ${runId} --json jobs`, {
+      cwd: projectRoot,
+      encoding: "utf-8",
+      timeout: 15000,
+    });
     const parsed = JSON.parse(raw) as {
       jobs: Array<{
         name: string;

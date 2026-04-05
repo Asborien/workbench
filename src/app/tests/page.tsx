@@ -14,6 +14,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TestTerminal } from "@/components/test-terminal";
 
 interface CiStep {
   name: string;
@@ -146,7 +147,7 @@ export default function TestsPage() {
         setLoadingJobs(null);
       }
     },
-    [expandedRun, jobs]
+    [expandedRun, jobs],
   );
 
   return (
@@ -156,14 +157,8 @@ export default function TestsPage() {
         <h2 className="text-2xl font-semibold tracking-tight">Tests & CI</h2>
       </div>
 
-      {/* Test watcher placeholder — Phase 3 */}
-      <Card className="border-dashed">
-        <CardContent className="py-8 text-center">
-          <p className="text-sm text-muted-foreground">
-            Live test watcher will stream here in Phase 3
-          </p>
-        </CardContent>
-      </Card>
+      {/* Live Test Watcher */}
+      <TestTerminal />
 
       {/* CI Runs — Pipeline style */}
       {loading ? (
@@ -186,9 +181,7 @@ export default function TestsPage() {
               className="flex w-full items-center gap-3 border-b px-4 py-3 text-left hover:bg-accent/30 transition-colors"
             >
               <div className="flex-1 min-w-0">
-                <span className="font-medium text-sm truncate block">
-                  {run.title}
-                </span>
+                <span className="font-medium text-sm truncate block">{run.title}</span>
                 <p className="text-muted-foreground text-xs">
                   {run.branch} · {run.workflow} · {timeAgo(run.createdAt)}
                 </p>
@@ -264,35 +257,30 @@ export default function TestsPage() {
                           </div>
 
                           {/* Steps for non-skipped jobs */}
-                          {stage !== "skipped" &&
-                            stage !== "pending" &&
-                            job.steps.length > 0 && (
-                              <div className="mt-2 overflow-hidden rounded-md bg-zinc-950 p-3">
-                                {job.steps.map((step) => {
-                                  const stepStatus = mapConclusion(
-                                    step.conclusion,
-                                    step.status
-                                  );
-                                  return (
-                                    <p
-                                      key={step.number}
-                                      className={`font-mono text-xs leading-relaxed ${
-                                        stepStatus === "failed"
-                                          ? "text-red-400"
-                                          : stepStatus === "passed"
-                                            ? "text-zinc-400"
-                                            : "text-zinc-600"
-                                      }`}
-                                    >
-                                      <span className="mr-2 text-zinc-600 select-none">
-                                        {step.number}
-                                      </span>
-                                      {step.name}
-                                    </p>
-                                  );
-                                })}
-                              </div>
-                            )}
+                          {stage !== "skipped" && stage !== "pending" && job.steps.length > 0 && (
+                            <div className="mt-2 overflow-hidden rounded-md bg-zinc-950 p-3">
+                              {job.steps.map((step) => {
+                                const stepStatus = mapConclusion(step.conclusion, step.status);
+                                return (
+                                  <p
+                                    key={step.number}
+                                    className={`font-mono text-xs leading-relaxed ${
+                                      stepStatus === "failed"
+                                        ? "text-red-400"
+                                        : stepStatus === "passed"
+                                          ? "text-zinc-400"
+                                          : "text-zinc-600"
+                                    }`}
+                                  >
+                                    <span className="mr-2 text-zinc-600 select-none">
+                                      {step.number}
+                                    </span>
+                                    {step.name}
+                                  </p>
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
