@@ -1,0 +1,43 @@
+{
+  "name": "Example Project",
+  "project": {
+    "root": "/home/user/dev/my-project",
+    "githubRepo": "owner/repo",
+    "milestone": "v1.0"
+  },
+  "network": {
+    "wslIp": "localhost",
+    "dashboardPort": 3301
+  },
+  "services": [
+    {
+      "name": "postgres",
+      "url": "http://localhost:5432",
+      "healthPath": "/"
+    },
+    {
+      "name": "dev",
+      "url": "http://localhost:3000",
+      "healthPath": "/api/health"
+    },
+    {
+      "name": "storybook",
+      "url": "http://localhost:6006",
+      "healthPath": "/"
+    }
+  ],
+  "markers": {
+    "markerDir": ".claude",
+    "definitions": [
+      { "name": "Context", "file": ".context-prepared", "ttlMinutes": 120 },
+      { "name": "Standards", "file": ".standards-check-passed", "ttlMinutes": 30 },
+      { "name": "Security", "file": ".security-passed", "ttlMinutes": 30 }
+    ]
+  },
+  "events": {
+    "logFile": "events.jsonl"
+  },
+  "appearance": {
+    "theme": "system"
+  }
+}
