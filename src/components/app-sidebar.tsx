@@ -24,6 +24,8 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { useDashboard } from "@/lib/dashboard-context";
+import { WellbeingBar } from "@/components/wellbeing-bar";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const navItems = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
@@ -84,19 +86,17 @@ export function AppSidebar() {
             })}
           </SidebarMenu>
         </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Preferences</SidebarGroupLabel>
+          <SidebarMenu>
+            <ThemeToggle />
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="sm" className="text-xs text-muted-foreground">
-              <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-                <span className="text-xs">Ctrl</span>B
-              </kbd>
-              <span>Toggle</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <WellbeingBar />
       </SidebarFooter>
 
       <SidebarRail />

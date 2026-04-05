@@ -20,6 +20,7 @@ import {
   PauseCircle,
   XCircle,
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useCallback } from "react";
 import { useDashboard } from "@/lib/dashboard-context";
@@ -81,8 +82,17 @@ export default function OverviewPage() {
 
   if (loading || !state) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <p className="text-muted-foreground">Loading...</p>
+      <div className="space-y-6">
+        <div>
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-4 w-32 mt-2" />
+        </div>
+        <Skeleton className="h-16 w-full rounded-lg" />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-36 rounded-lg" />
+          <Skeleton className="h-36 rounded-lg" />
+          <Skeleton className="h-36 rounded-lg" />
+        </div>
       </div>
     );
   }
