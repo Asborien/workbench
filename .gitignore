@@ -41,3 +41,4 @@ next-env.d.ts
 # Workbench local data — NEVER commit project-specific settings or events
 data/settings.json
 data/events.jsonl
+data/issues.json

@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Separator } from "@/components/ui/separator";
+import { useDashboard } from "@/lib/dashboard-context";
 
 interface ServiceDot {
   name: string;
@@ -12,6 +14,18 @@ interface StatusBarProps {
   branch?: string;
   dirtyCount?: number;
   commitsAhead?: number;
+}
+
+export function LiveStatusBar() {
+  const { state } = useDashboard();
+  return (
+    <StatusBar
+      services={state?.services?.map((s) => ({ name: s.name, healthy: s.healthy })) ?? []}
+      branch={state?.git?.branch ?? ""}
+      dirtyCount={state?.git?.dirtyCount ?? 0}
+      commitsAhead={state?.git?.commitsAhead ?? 0}
+    />
+  );
 }
 
 export function StatusBar({
@@ -53,12 +67,24 @@ export function StatusBar({
         </>
       )}
 
-      <div className="ml-auto text-muted-foreground/60">
-        {new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
-      </div>
+      <Clock />
+    </div>
+  );
+}
+
+function Clock() {
+  const fmt = () =>
+    new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+  const [time, setTime] = useState(fmt);
+
+  useEffect(() => {
+    const id = setInterval(() => setTime(fmt()), 10000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="ml-auto text-muted-foreground/60" suppressHydrationWarning>
+      {time}
     </div>
   );
 }

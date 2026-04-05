@@ -1,7 +1,7 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useDashboard } from "@/lib/dashboard-context";
 
 export interface PipelineStage {
   id: string;
@@ -44,9 +44,14 @@ interface PipelineStripProps {
   stages?: PipelineStage[];
 }
 
+export function LivePipelineStrip() {
+  const { stages } = useDashboard();
+  return <PipelineStrip stages={stages.length > 0 ? stages : undefined} />;
+}
+
 export function PipelineStrip({ stages = defaultStages }: PipelineStripProps) {
   return (
-    <div className="flex items-center gap-1 px-4 py-2 overflow-x-auto">
+    <div className="flex items-center gap-1 overflow-x-auto">
       {stages.map((stage, i) => (
         <div key={stage.id} className="flex items-center gap-1">
           <Tooltip>

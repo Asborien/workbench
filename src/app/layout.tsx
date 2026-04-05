@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { SidebarNav } from "@/components/sidebar-nav";
-import { PipelineStrip } from "@/components/pipeline-strip";
-import { StatusBar } from "@/components/status-bar";
+import { Toaster } from "@/components/ui/sonner";
+import { AppShell } from "@/components/app-shell";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,21 +30,10 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
-      <body className="h-full flex flex-col bg-background text-foreground">
+      <body className="h-full bg-background text-foreground">
         <TooltipProvider>
-          {/* Pipeline strip — always visible */}
-          <header className="border-b shrink-0">
-            <PipelineStrip />
-          </header>
-
-          {/* Main area — sidebar + content */}
-          <div className="flex flex-1 overflow-hidden">
-            <SidebarNav />
-            <main className="flex-1 overflow-y-auto p-6">{children}</main>
-          </div>
-
-          {/* Status bar — always visible */}
-          <StatusBar />
+          <AppShell>{children}</AppShell>
+          <Toaster />
         </TooltipProvider>
       </body>
     </html>

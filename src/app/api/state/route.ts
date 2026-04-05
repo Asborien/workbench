@@ -3,6 +3,12 @@ import { loadSettings } from "@/lib/settings";
 import { collectGitState } from "@/lib/collectors/git";
 import { collectMarkers } from "@/lib/collectors/markers";
 import { collectServices } from "@/lib/collectors/services";
+import {
+  loadIssues,
+  activateIssue,
+  updateIssueGates,
+  type IssueContext,
+} from "@/lib/issues";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +34,41 @@ export async function GET() {
     safeCollect(() => collectServices(settings.services)),
   ]);
 
+  // Auto-sync issue context from branch
+  let issues: IssueContext[] = await loadIssues();
+  if (git?.issueNumber) {
+    const active = issues.find((i) => i.status === "active");
+    if (!active || active.issue !== git.issueNumber) {
+      issues = await activateIssue(
+        git.issueNumber,
+        git.branch,
+        active ? `switched to #${git.issueNumber}` : undefined
+      );
+    }
+
+    // Snapshot gate state onto the active issue
+    const markerMap = new Map(
+      (markers ?? []).map((m) => [m.name.toLowerCase(), m])
+    );
+    await updateIssueGates(
+      git.issueNumber,
+      {
+        context: markerMap.has("context")
+          ? { exists: markerMap.get("context")!.exists, expired: markerMap.get("context")!.expired }
+          : undefined,
+        standards: markerMap.has("standards")
+          ? { exists: markerMap.get("standards")!.exists, expired: markerMap.get("standards")!.expired }
+          : undefined,
+        security: markerMap.has("security")
+          ? { exists: markerMap.get("security")!.exists, expired: markerMap.get("security")!.expired }
+          : undefined,
+      },
+      git.dirtyCount,
+      git.commitsAhead
+    );
+    issues = await loadIssues();
+  }
+
   return NextResponse.json({
     ts: new Date().toISOString(),
     settings: {
@@ -35,9 +76,20 @@ export async function GET() {
       githubRepo: settings.project.githubRepo,
       milestone: settings.project.milestone,
     },
-    git,
+    git: git
+      ? {
+          branch: git.branch,
+          issueNumber: git.issueNumber,
+          dirtyFiles: git.dirtyFiles,
+          dirtyCount: git.dirtyCount,
+          commitsAhead: git.commitsAhead,
+          commitsBehind: git.commitsBehind,
+          recentCommits: git.recentCommits,
+        }
+      : null,
     markers,
     services,
+    issues,
   });
 }
 
