@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { AppShell } from "@/components/app-shell";
 import { AuthProvider } from "@/components/auth-provider";
+import { ReminderAlertProvider } from "@/components/reminder-alert";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -34,7 +35,9 @@ export default function RootLayout({
       <body className="h-full bg-background text-foreground">
         <AuthProvider>
           <TooltipProvider>
-            <AppShell>{children}</AppShell>
+            <ReminderAlertProvider>
+              <AppShell>{children}</AppShell>
+            </ReminderAlertProvider>
             <Toaster />
           </TooltipProvider>
         </AuthProvider>

@@ -19,6 +19,7 @@ import { useCallback } from "react";
 import { useDashboard } from "@/lib/dashboard-context";
 import { IssueFocus } from "@/components/issue-focus";
 import { WorkflowPipeline } from "@/components/workflow-pipeline";
+import { PRDetailCard } from "@/components/pr-detail-card";
 
 function timeAgo(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -92,6 +93,11 @@ export default function OverviewPage() {
 
       {/* Workflow Pipeline — the navigator */}
       <WorkflowPipeline stages={workflowStages} />
+
+      {/* PR Detail Card — shown when a PR is open */}
+      {state.github?.pr && state.github.pr.state !== "CLOSED" && (
+        <PRDetailCard pr={state.github.pr} />
+      )}
 
       {/* Detail cards grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
