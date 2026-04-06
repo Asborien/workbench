@@ -11,6 +11,8 @@ import { LiveStatusBar } from "@/components/status-bar";
 import { CommandMenu } from "@/components/command-menu";
 import { DashboardProvider } from "@/lib/dashboard-context";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OnboardingWizard } from "@/components/onboarding-wizard";
+import { useUserPreferences } from "@/hooks/use-user-preferences";
 
 function useAuthEnabled() {
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -38,6 +40,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const isAuthPage = pathname.startsWith("/auth");
+  const { prefs, loading: prefsLoading, update: updatePrefs } = useUserPreferences();
+  const [onboardingDismissed, setOnboardingDismissed] = useState(false);
 
   // Redirect unauthenticated users when auth is enabled (skip auth pages)
   useEffect(() => {
@@ -59,6 +63,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Waiting for redirect
   if (authEnabled && status === "unauthenticated") {
     return <LoadingSkeleton />;
+  }
+
+  // Onboarding gate — show wizard for new users
+  if (!prefsLoading && prefs && !prefs.onboarding.completed && !onboardingDismissed) {
+    return (
+      <OnboardingWizard
+        onComplete={() => {
+          setOnboardingDismissed(true);
+          updatePrefs({ onboarding: { completed: true, completedAt: new Date().toISOString() } });
+        }}
+      />
+    );
   }
 
   return (

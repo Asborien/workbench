@@ -26,6 +26,7 @@ import {
 import { useDashboard } from "@/lib/dashboard-context";
 import { WellbeingBar } from "@/components/wellbeing-bar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { UserDropdown } from "@/components/user-dropdown";
 
 const navItems = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
@@ -95,6 +96,9 @@ export function AppSidebar() {
 
       <SidebarFooter>
         <WellbeingBar />
+        <SidebarMenu>
+          <UserDropdown />
+        </SidebarMenu>
       </SidebarFooter>
 
       <SidebarRail />
