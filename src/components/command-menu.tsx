@@ -10,6 +10,13 @@ import {
   BarChart3,
   Settings,
   RefreshCw,
+  ExternalLink,
+  Play,
+  RotateCw,
+  Bell,
+  PauseCircle,
+  Layers,
+  GitPullRequest,
 } from "lucide-react";
 import {
   Command,
@@ -35,7 +42,7 @@ const pages = [
 export function CommandMenu() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const { refresh } = useDashboard();
+  const { state, refresh } = useDashboard();
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -55,6 +62,14 @@ export function CommandMenu() {
     },
     [router],
   );
+
+  const openExternal = useCallback((url: string) => {
+    setOpen(false);
+    window.open(url, "_blank");
+  }, []);
+
+  const pr = state?.github?.pr;
+  const githubRepo = state?.settings.githubRepo;
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
@@ -83,6 +98,112 @@ export function CommandMenu() {
             >
               <RefreshCw className="mr-2 h-4 w-4" />
               Refresh data
+            </CommandItem>
+            <CommandItem onSelect={() => navigate("/tests")}>
+              <Play className="mr-2 h-4 w-4" />
+              Run tests
+            </CommandItem>
+            <CommandItem
+              onSelect={() => {
+                // Toggle pipeline mode via keyboard
+                const event = new KeyboardEvent("keydown", {
+                  key: "P",
+                  ctrlKey: true,
+                  shiftKey: true,
+                });
+                window.dispatchEvent(event);
+                setOpen(false);
+              }}
+            >
+              <Layers className="mr-2 h-4 w-4" />
+              Toggle pipeline mode
+            </CommandItem>
+          </CommandGroup>
+
+          {/* GitHub actions */}
+          {githubRepo && (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="GitHub">
+                {pr && pr.url && (
+                  <CommandItem onSelect={() => openExternal(pr.url)}>
+                    <GitPullRequest className="mr-2 h-4 w-4" />
+                    View PR #{pr.number}
+                  </CommandItem>
+                )}
+                {githubRepo && (
+                  <CommandItem
+                    onSelect={() => openExternal(`https://github.com/${githubRepo}/issues`)}
+                  >
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    Open GitHub Issues
+                  </CommandItem>
+                )}
+                {githubRepo && (
+                  <CommandItem
+                    onSelect={() => openExternal(`https://github.com/${githubRepo}/actions`)}
+                  >
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    Open GitHub Actions
+                  </CommandItem>
+                )}
+              </CommandGroup>
+            </>
+          )}
+
+          {/* Service actions */}
+          {state?.services && state.services.length > 0 && (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Services">
+                {state.services.map((svc) => (
+                  <CommandItem key={svc.name} onSelect={() => navigate("/services")}>
+                    <RotateCw className="mr-2 h-4 w-4" />
+                    {svc.name} — {svc.healthy ? "healthy" : "unhealthy"}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          )}
+
+          {/* Issue actions */}
+          {state?.issues && state.issues.filter((i) => i.status === "parked").length > 0 && (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Parked Issues">
+                {state.issues
+                  .filter((i) => i.status === "parked")
+                  .map((issue) => (
+                    <CommandItem
+                      key={issue.issue}
+                      onSelect={async () => {
+                        await fetch("/api/issues", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "activate",
+                            issue: issue.issue,
+                            branch: issue.branch,
+                          }),
+                        });
+                        refresh();
+                        setOpen(false);
+                      }}
+                    >
+                      <PauseCircle className="mr-2 h-4 w-4" />
+                      Switch to #{issue.issue} ({issue.branch})
+                    </CommandItem>
+                  ))}
+              </CommandGroup>
+            </>
+          )}
+
+          {/* Reminders */}
+          <CommandSeparator />
+          <CommandGroup heading="Reminders">
+            <CommandItem onSelect={() => navigate("/settings")}>
+              <Bell className="mr-2 h-4 w-4" />
+              Manage reminders
             </CommandItem>
           </CommandGroup>
         </CommandList>
