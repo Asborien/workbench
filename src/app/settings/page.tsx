@@ -274,7 +274,7 @@ export default function SettingsPage() {
                       ...s,
                       services: [
                         ...s.services,
-                        { name: "", url: "http://localhost:", healthPath: "/" },
+                        { name: "", url: "http://localhost:", healthPath: "/", managed: false },
                       ],
                     }))
                   }

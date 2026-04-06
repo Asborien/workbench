@@ -10,6 +10,12 @@ const serviceSchema = z.object({
   name: z.string(),
   url: z.string().url(),
   healthPath: z.string().default("/"),
+  /** Command to start this service (e.g. "docker compose up postgres") */
+  startCommand: z.string().optional(),
+  /** Working directory for the start command (defaults to project root) */
+  workDir: z.string().optional(),
+  /** Whether the workbench should manage this service's lifecycle */
+  managed: z.boolean().default(false),
 });
 
 export const settingsSchema = z.object({
