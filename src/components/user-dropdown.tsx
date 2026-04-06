@@ -30,6 +30,7 @@ export function UserDropdown() {
     <SidebarMenuItem>
       <DropdownMenu>
         <DropdownMenuTrigger
+          nativeButton={false}
           render={
             <div
               role="button"
